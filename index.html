@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刘晟赫的世界杯得分统计 · 2026 美加墨世界杯</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #fff;
+    padding: 30px 16px 90px;
+    background:
+      radial-gradient(ellipse 60% 45% at 12% 0%,   rgba(60,59,110,.55), transparent 70%),   /* 美国蓝 */
+      radial-gradient(ellipse 55% 40% at 88% 8%,   rgba(200,16,46,.38),  transparent 70%),   /* 加拿大红 */
+      radial-gradient(ellipse 65% 50% at 50% 110%, rgba(0,104,71,.60),   transparent 72%),   /* 墨西哥绿 */
+      linear-gradient(160deg, #071a2e 0%, #0b2240 40%, #123 100%);
+    background-attachment: fixed;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ———— 美加墨装饰层 ———— */
+  .deco {
+    position: fixed; pointer-events: none; z-index: 0;
+    opacity: .16; filter: grayscale(15%);
+    user-select: none;
+  }
+  .deco.big-year {
+    top: 46%; left: 50%; transform: translate(-50%,-50%);
+    font-size: 26vw; font-weight: 900; letter-spacing: 10px;
+    color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.20);
+    opacity: .5;
+  }
+  .deco.e1 { top: 6%;  left: 4%;  font-size: 74px; animation: float 7s infinite ease-in-out; }
+  .deco.e2 { top: 12%; right: 6%; font-size: 64px; animation: float 9s infinite ease-in-out 1s; }
+  .deco.e3 { top: 52%; left: 2%;  font-size: 60px; animation: float 8s infinite ease-in-out 2s; }
+  .deco.e4 { top: 60%; right: 3%; font-size: 70px; animation: float 10s infinite ease-in-out .5s; }
+  .deco.e5 { top: 33%; left: 10%; font-size: 46px; animation: float 11s infinite ease-in-out 1.5s; }
+  .deco.e6 { top: 38%; right: 12%; font-size: 50px; animation: float 8.5s infinite ease-in-out 2.5s; }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-4deg); }
+    50%     { transform: translateY(-22px) rotate(5deg); }
+  }
+
+  /* 主办城市跑马灯 */
+  .city-marquee {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 0;
+    background: rgba(0,0,0,.35); backdrop-filter: blur(4px);
+    border-top: 1px solid rgba(255,255,255,.12);
+    overflow: hidden; white-space: nowrap; padding: 9px 0;
+  }
+  .city-marquee span {
+    display: inline-block; padding-right: 60px;
+    font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,.55);
+    animation: scrollCity 40s linear infinite;
+  }
+  @keyframes scrollCity { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .container { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 26px; }
+  .host-flags { display: flex; justify-content: center; gap: 12px; margin-bottom: 10px; }
+  .host-flags img { width: 46px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+  header h1 {
+    font-size: 28px; letter-spacing: 3px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.6);
+  }
+  header h1 .trophy { display: inline-block; animation: bounce 2s infinite ease-in-out; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  header p { opacity: .8; margin-top: 8px; font-size: 14px; }
+  header .champ-line {
+    margin-top: 10px; font-size: 13px; color: #ffd75e;
+    background: rgba(0,0,0,.3); display: inline-block; padding: 6px 16px; border-radius: 20px;
+    border: 1px solid rgba(255,215,94,.35);
+  }
+
+  .card {
+    background: rgba(255,255,255,.97);
+    color: #222;
+    border-radius: 16px;
+    padding: 26px 24px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.45);
+    margin-bottom: 22px;
+  }
+  .card h2 {
+    font-size: 18px; margin-bottom: 16px; color: #0b3d2e;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2::before { content: ""; width: 5px; height: 20px; background: linear-gradient(#c8102e,#006847); border-radius: 3px; }
+
+  .field { margin-bottom: 16px; position: relative; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  .team-input-wrap { position: relative; }
+  .team-input-wrap input {
+    width: 100%; padding: 12px 14px 12px 52px; font-size: 15px;
+    border: 2px solid #d8e2dc; border-radius: 10px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .team-input-wrap input:focus { border-color: #006847; box-shadow: 0 0 0 3px rgba(0,104,71,.15); }
+  .flag-preview {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 22px; border-radius: 4px; overflow: hidden;
+    background: #eef2f0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #999; border: 1px solid #dde5e0;
+  }
+  .flag-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* 自定义下拉（带国旗） */
+  .dropdown {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+    background: #fff; border: 1px solid #d8e2dc; border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.18);
+    max-height: 264px; overflow-y: auto; display: none;
+  }
+  .dropdown.open { display: block; }
+  .dropdown .opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; cursor: pointer; font-size: 14px;
+  }
+  .dropdown .opt:hover, .dropdown .opt.active { background: #f0f7f3; }
+  .dropdown .opt img { width: 28px; height: 20px; object-fit: cover; border-radius: 3px; border: 1px solid #eee; }
+  .dropdown .opt .nm { font-weight: 600; }
+  .dropdown .opt .tier { margin-left: auto; font-size: 12px; color: #b8860b; font-weight: 700; }
+  .dropdown .none { padding: 12px; font-size: 13px; color: #999; }
+
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row .field { flex: 1; min-width: 220px; }
+
+  button.calc {
+    width: 100%; padding: 14px; font-size: 17px; font-weight: 700; letter-spacing: 6px;
+    color: #fff; background: linear-gradient(90deg, #006847, #0f9d63);
+    border: none; border-radius: 12px; cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+  }
+  button.calc:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,104,71,.45); }
+  button.calc:active { transform: translateY(0); }
+
+  /* 结果区 */
+  #result { display: none; text-align: center; }
+  #result .score-num {
+    font-size: 64px; font-weight: 800; color: #f5b301;
+    text-shadow: 0 3px 0 #b8860b; line-height: 1.1;
+  }
+  #result .score-label { color: #666; font-size: 14px; margin-bottom: 14px; }
+  .breakdown { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  .breakdown .item {
+    background: #f2f7f4; border: 1px solid #d8e2dc; border-radius: 12px;
+    padding: 14px 18px; min-width: 180px;
+  }
+  .breakdown .item .team { font-weight: 700; color: #0b3d2e; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .breakdown .item .team img { width: 26px; height: 19px; object-fit: cover; border-radius: 3px; }
+  .breakdown .item .rank { font-size: 13px; color: #777; margin: 6px 0; }
+  .breakdown .item .pts { font-size: 24px; font-weight: 800; color: #f5b301; }
+  #comment { margin-top: 16px; font-size: 15px; font-weight: 600; color: #006847; }
+
+  /* 规则表 */
+  .rules table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rules th, .rules td { padding: 9px 6px; border-bottom: 1px solid #e3eae6; text-align: center; }
+  .rules th { background: #0b3d2e; color: #fff; }
+  .rules th:first-child { border-radius: 8px 0 0 0; }
+  .rules th:last-child { border-radius: 0 8px 0 0; }
+  .rules td.pts { font-weight: 800; color: #f5b301; }
+  .rules td.bar-cell { width: 34%; }
+  .rules .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg,#f5b301,#c8102e); }
+  .rules .note { font-size: 12px; color: #888; margin-top: 10px; line-height: 1.7; }
+
+  /* 最终名次速览 */
+  .standings-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .tier-block { border: 1px solid #e3eae6; border-radius: 12px; overflow: hidden; }
+  .tier-head {
+    padding: 8px 12px; font-size: 13px; font-weight: 700; color: #fff;
+    display: flex; justify-content: space-between;
+  }
+  .tier-body { padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .team-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #f2f7f4; border: 1px solid #dde5e0; border-radius: 20px;
+    padding: 4px 12px 4px 5px; font-size: 13px;
+  }
+  .team-chip img { width: 22px; height: 16px; object-fit: cover; border-radius: 3px; }
+
+  /* 排行榜 */
+  .board table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .board th, .board td { padding: 9px 6px; border-bottom: 1px solid #e3eae6; text-align: center; }
+  .board th { background: #f2f7f4; color: #0b3d2e; }
+  .board td .mini { display: inline-flex; align-items: center; gap: 4px; }
+  .board td .mini img { width: 20px; height: 15px; object-fit: cover; border-radius: 2px; }
+  .board .empty { text-align: center; color: #999; padding: 18px 0; font-size: 14px; }
+  .board .clear {
+    margin-top: 12px; background: none; border: 1px solid #ccc; color: #999;
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 12px; float: right;
+  }
+  .board .clear:hover { color: #c00; border-color: #c00; }
+
+  .pop { animation: pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+
+  footer { text-align: center; font-size: 12px; opacity: .65; margin-top: 10px; position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<!-- 美加墨装饰 -->
+<div class="deco big-year">2026</div>
+<div class="deco e1">🗽</div>
+<div class="deco e2">🍁</div>
+<div class="deco e3">🌵</div>
+<div class="deco e4">🦅</div>
+<div class="deco e5">⚽</div>
+<div class="deco e6">🏆</div>
+
+<div class="container">
+
+  <header>
+    <div class="host-flags">
+      <img src="https://flagcdn.com/w80/us.png" alt="美国" onerror="this.outerHTML='🇺🇸'">
+      <img src="https://flagcdn.com/w80/ca.png" alt="加拿大" onerror="this.outerHTML='🇨🇦'">
+      <img src="https://flagcdn.com/w80/mx.png" alt="墨西哥" onerror="this.outerHTML='🇲🇽'">
+    </div>
+    <h1><span class="trophy">🏆</span> 刘晟赫的世界杯得分统计</h1>
+    <p>2026 美加墨世界杯 · 输入你预测的两支球队（不分冠亚军），按真实最终名次自动计分</p>
+    <div class="champ-line">🥇 冠军：西班牙 ｜ 🥈 亚军：阿根廷 ｜ 🥉 季军：英格兰 ｜ 殿军：法国</div>
+  </header>
+
+  <!-- 输入区 -->
+  <div class="card">
+    <h2>你的预测</h2>
+    <div class="field">
+      <label>玩家昵称（用于排行榜）</label>
+      <div class="team-input-wrap" style="--pad:14px">
+        <input id="playerName" type="text" placeholder="例如：小明" style="padding-left:14px">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>⚽ 预测球队 一</label>
+        <div class="team-input-wrap">
+          <div class="flag-preview" id="flagPrev1">?</div>
+          <input id="team1" type="text" placeholder="输入国家名，如：西班牙" autocomplete="off">
+          <div class="dropdown" id="dd1"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>⚽ 预测球队 二</label>
+        <div class="team-input-wrap">
+          <div class="flag-preview" id="flagPrev2">?</div>
+          <input id="team2" type="text" placeholder="输入国家名，如：阿根廷" autocomplete="off">
+          <div class="dropdown" id="dd2"></div>
+        </div>
+      </div>
+    </div>
+    <button class="calc" onclick="calculate()">计算得分</button>
+  </div>
+
+  <!-- 结果区 -->
+  <div class="card" id="result">
+    <h2>得分结果</h2>
+    <div class="score-num" id="scoreNum">0</div>
+    <div class="score-label">总得分（满分 24 分 = 冠军16 + 亚军8）</div>
+    <div class="breakdown" id="breakdown"></div>
+    <div id="comment"></div>
+  </div>
+
+  <!-- 计分规则 -->
+  <div class="card rules">
+    <h2>分层计分规则（按难度阶梯递减）</h2>
+    <table>
+      <tr><th>最终名次等级</th><th>得分</th><th>难度</th></tr>
+      <tr><td>🥇 冠军</td><td class="pts">16 分</td><td class="bar-cell"><div class="bar" style="width:100%"></div></td></tr>
+      <tr><td>🥈 亚军</td><td class="pts">8 分</td><td class="bar-cell"><div class="bar" style="width:56%"></div></td></tr>
+      <tr><td>🥉 季军</td><td class="pts">6 分</td><td class="bar-cell"><div class="bar" style="width:44%"></div></td></tr>
+      <tr><td>🏅 殿军（第4名）</td><td class="pts">5 分</td><td class="bar-cell"><div class="bar" style="width:38%"></div></td></tr>
+      <tr><td>八强（5–8名）</td><td class="pts">3 分</td><td class="bar-cell"><div class="bar" style="width:25%"></div></td></tr>
+      <tr><td>十六强（9–16名）</td><td class="pts">2 分</td><td class="bar-cell"><div class="bar" style="width:16%"></div></td></tr>
+      <tr><td>三十二强（17–32名）</td><td class="pts">1 分</td><td class="bar-cell"><div class="bar" style="width:8%"></div></td></tr>
+      <tr><td>未进32强</td><td class="pts">0 分</td><td class="bar-cell"><div class="bar" style="width:2%"></div></td></tr>
+    </table>
+    <p class="note">
+      说明：两支预测球队互不影响，分别按各自实际最终名次计分后相加。名次越靠前、越难命中，分值跨度越大（16→8 是最大断层，体现猜中冠军的难度）。<br>
+      例如：预测「西班牙 + 德国」→ 西班牙夺冠（+16），德国止步32强（+1），总分 17 分。
+    </p>
+  </div>
+
+  <!-- 最终名次速览 -->
+  <div class="card">
+    <h2>本届最终名次速览（32强）</h2>
+    <div class="standings-grid" id="standings"></div>
+  </div>
+
+  <!-- 排行榜 -->
+  <div class="card board">
+    <h2>玩家排行榜</h2>
+    <div id="boardBody"><div class="empty">暂无记录，计算一次得分后将自动上榜</div></div>
+    <button class="clear" onclick="clearBoard()">清空排行榜</button>
+    <div style="clear:both"></div>
+  </div>
+
+  <footer>🇺🇸 🇨🇦 🇲🇽 2026 FIFA World Cup · USA / Canada / Mexico · 数据仅保存在本地浏览器</footer>
+</div>
+
+<!-- 主办城市跑马灯 -->
+<div class="city-marquee"><span id="citySpan"></span></div>
+
+<script>
+/* ================= 2026 美加墨世界杯 真实最终名次数据 ================= */
+/* flag: flagcdn.com 国家代码；tier 决定得分 */
+const TIERS = [
+  { key:"champion", label:"🥇 冠军",        pts:16, color:"#b8860b" },
+  { key:"runner",   label:"🥈 亚军",        pts:8,  color:"#7a7a7a" },
+  { key:"third",    label:"🥉 季军",        pts:6,  color:"#a05a2c" },
+  { key:"fourth",   label:"🏅 殿军",        pts:5,  color:"#0b3d2e" },
+  { key:"qf",       label:"八强（5–8名）",   pts:3,  color:"#1f6f4a" },
+  { key:"r16",      label:"十六强（9–16名）", pts:2,  color:"#2e86ab" },
+  { key:"r32",      label:"三十二强（17–32名）", pts:1, color:"#666" },
+];
+
+const TEAMS = [
+  /* 冠军 */ { n:"西班牙",   en:"spain",       c:"es",     tier:"champion" },
+  /* 亚军 */ { n:"阿根廷",   en:"argentina",   c:"ar",     tier:"runner" },
+  /* 季军 */ { n:"英格兰",   en:"england",     c:"gb-eng", tier:"third" },
+  /* 殿军 */ { n:"法国",     en:"france",      c:"fr",     tier:"fourth" },
+  /* 八强 */
+  { n:"摩洛哥",   en:"morocco",     c:"ma", tier:"qf" },
+  { n:"比利时",   en:"belgium",     c:"be", tier:"qf" },
+  { n:"挪威",     en:"norway",      c:"no", tier:"qf" },
+  { n:"瑞士",     en:"switzerland", c:"ch", tier:"qf" },
+  /* 十六强 */
+  { n:"加拿大",   en:"canada",      c:"ca", tier:"r16" },
+  { n:"巴拉圭",   en:"paraguay",    c:"py", tier:"r16" },
+  { n:"巴西",     en:"brazil",      c:"br", tier:"r16" },
+  { n:"墨西哥",   en:"mexico",      c:"mx", tier:"r16" },
+  { n:"葡萄牙",   en:"portugal",    c:"pt", tier:"r16" },
+  { n:"美国",     en:"usa|united states|america", c:"us", tier:"r16" },
+  { n:"埃及",     en:"egypt",       c:"eg", tier:"r16" },
+  { n:"哥伦比亚", en:"colombia",    c:"co", tier:"r16" },
+  /* 三十二强 */
+  { n:"南非",     en:"south africa", c:"za", tier:"r32" },
+  { n:"日本",     en:"japan",        c:"jp", tier:"r32" },
+  { n:"德国",     en:"germany",      c:"de", tier:"r32" },
+  { n:"荷兰",     en:"netherlands|holland", c:"nl", tier:"r32" },
+  { n:"科特迪瓦", en:"ivory coast|cote d'ivoire|côte d'ivoire", c:"ci", tier:"r32" },
+  { n:"瑞典",     en:"sweden",       c:"se", tier:"r32" },
+  { n:"厄瓜多尔", en:"ecuador",      c:"ec", tier:"r32" },
+  { n:"刚果(金)", en:"dr congo|congo", alias:"刚果金|刚果民主共和国", c:"cd", tier:"r32" },
+  { n:"塞内加尔", en:"senegal",      c:"sn", tier:"r32" },
+  { n:"波黑",     en:"bosnia|bosnia and herzegovina", alias:"波斯尼亚和黑塞哥维那", c:"ba", tier:"r32" },
+  { n:"奥地利",   en:"austria",      c:"at", tier:"r32" },
+  { n:"克罗地亚", en:"croatia",      c:"hr", tier:"r32" },
+  { n:"阿尔及利亚", en:"algeria",    c:"dz", tier:"r32" },
+  { n:"澳大利亚", en:"australia", alias:"澳洲", c:"au", tier:"r32" },
+  { n:"佛得角",   en:"cape verde|cabo verde", c:"cv", tier:"r32" },
+  { n:"加纳",     en:"ghana",        c:"gh", tier:"r32" },
+];
+
+const TIER_MAP = Object.fromEntries(TIERS.map(t => [t.key, t]));
+
+function flagUrl(code, w) { return `https://flagcdn.com/w${w || 40}/${code}.png`; }
+function flagImg(code, w) {
+  return `<img src="${flagUrl(code, w || 40)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+}
+function findTeam(str) {
+  const s = (str || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (!s) return null;
+  return TEAMS.find(t =>
+    t.n.replace(/\s+/g, "") === (str || "").trim().replace(/\s+/g, "") ||
+    t.en.split("|").some(e => e.replace(/\s+/g, "") === s) ||
+    (t.alias || "").split("|").some(a => a && a.replace(/\s+/g, "") === (str || "").trim().replace(/\s+/g, ""))
+  ) || null;
+}
+
+/* ================= 带国旗的自动补全下拉 ================= */
+function setupAutocomplete(inputId, ddId, prevId) {
+  const input = document.getElementById(inputId);
+  const dd = document.getElementById(ddId);
+  const prev = document.getElementById(prevId);
+  let activeIdx = -1;
+
+  function render(list) {
+    activeIdx = -1;
+    if (!list.length) {
+      dd.innerHTML = '<div class="none">未匹配到32强球队（仍可按 0 分提交）</div>';
+    } else {
+      dd.innerHTML = list.map((t, i) => `
+        <div class="opt" data-i="${i}">
+          ${flagImg(t.c)}<span class="nm">${t.n}</span>
+          <span class="tier">${TIER_MAP[t.tier].label} · ${TIER_MAP[t.tier].pts}分</span>
+        </div>`).join("");
+      dd.querySelectorAll(".opt").forEach(el => {
+        el.addEventListener("mousedown", e => {
+          e.preventDefault();
+          pick(list[+el.dataset.i]);
+        });
+      });
+    }
+    dd.classList.add("open");
+  }
+
+  function pick(t) {
+    input.value = t.n;
+    prev.innerHTML = flagImg(t.c);
+    dd.classList.remove("open");
+  }
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { dd.classList.remove("open"); prev.textContent = "?"; return; }
+    const list = TEAMS.filter(t =>
+      t.n.includes(input.value.trim()) ||
+      t.en.split("|").some(e => e.includes(q)) ||
+      (t.alias || "").split("|").some(a => a && a.includes(input.value.trim()))
+    );
+    render(list);
+    const exact = findTeam(input.value);
+    prev.innerHTML = exact ? flagImg(exact.c) : "?";
+  });
+
+  input.addEventListener("focus", () => {
+    if (input.value.trim()) input.dispatchEvent(new Event("input"));
+    else render(TEAMS);
+  });
+
+  input.addEventListener("blur", () => setTimeout(() => dd.classList.remove("open"), 120));
+
+  input.addEventListener("keydown", e => {
+    const opts = dd.querySelectorAll(".opt");
+    if (!dd.classList.contains("open") || !opts.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIdx = e.key === "ArrowDown"
+        ? (activeIdx + 1) % opts.length
+        : (activeIdx - 1 + opts.length) % opts.length;
+      opts.forEach(o => o.classList.remove("active"));
+      opts[activeIdx].classList.add("active");
+      opts[activeIdx].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && activeIdx >= 0) {
+      e.preventDefault();
+      opts[activeIdx].dispatchEvent(new Event("mousedown"));
+    } else if (e.key === "Escape") {
+      dd.classList.remove("open");
+    }
+  });
+}
+
+setupAutocomplete("team1", "dd1", "flagPrev1");
+setupAutocomplete("team2", "dd2", "flagPrev2");
+
+/* ================= 计分 ================= */
+function calculate() {
+  const v1 = document.getElementById("team1").value.trim();
+  const v2 = document.getElementById("team2").value.trim();
+  if (!v1 || !v2) { alert("请填写两支预测球队！"); return; }
+  if (v1.replace(/\s+/g,"") === v2.replace(/\s+/g,"")) { alert("两支球队不能相同！"); return; }
+
+  const picks = [v1, v2].map(v => {
+    const t = findTeam(v);
+    if (t) {
+      const tier = TIER_MAP[t.tier];
+      return { name: t.n, code: t.c, rankLabel: tier.label, pts: tier.pts, known: true };
+    }
+    return { name: v, code: null, rankLabel: "未进32强（或未参赛）", pts: 0, known: false };
+  });
+
+  const total = picks.reduce((s, p) => s + p.pts, 0);
+
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  const num = document.getElementById("scoreNum");
+  num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+
+  let cur = 0;
+  const step = Math.max(1, Math.ceil(total / 30));
+  num.textContent = "0";
+  const timer = setInterval(() => {
+    cur = Math.min(total, cur + step);
+    num.textContent = cur;
+    if (cur >= total) clearInterval(timer);
+  }, 40);
+
+  document.getElementById("breakdown").innerHTML = picks.map(p => `
+    <div class="item">
+      <div class="team">${p.code ? flagImg(p.code) : "🏳️"} ${escapeHtml(p.name)}</div>
+      <div class="rank">最终名次：${p.rankLabel}</div>
+      <div class="pts">+${p.pts} 分</div>
+    </div>`).join("");
+
+  const comments = [
+    [24, "🏆 满分！冠亚军全中，你就是预言帝！"],
+    [16, "🎉 你猜中了冠军西班牙，太神了！"],
+    [8,  "👍 不错的眼光，离满分一步之遥！"],
+    [3,  "⚽ 有分进账，继续努力！"],
+    [1,  "😄 好歹进账1分，下次选支强队？"],
+    [0,  "😅 遗憾落空，下届世界杯卷土重来！"]
+  ];
+  document.getElementById("comment").textContent = comments.find(c => total >= c[0])[1];
+
+  result.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const name = document.getElementById("playerName").value.trim();
+  if (name) saveRecord(name, picks, total);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+/* ================= 最终名次速览 ================= */
+function renderStandings() {
+  document.getElementById("standings").innerHTML = TIERS.map(tier => {
+    const teams = TEAMS.filter(t => t.tier === tier.key);
+    return `<div class="tier-block">
+      <div class="tier-head" style="background:${tier.color}">
+        <span>${tier.label}</span><span>每队 ${tier.pts} 分</span>
+      </div>
+      <div class="tier-body">
+        ${teams.map(t => `<span class="team-chip">${flagImg(t.c, 20)}${t.n}</span>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+renderStandings();
+
+/* ================= 本地排行榜 ================= */
+const KEY = "worldcup2026_score_board";
+
+function loadBoard() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+}
+
+function saveRecord(name, picks, score) {
+  const board = loadBoard();
+  board.push({
+    name,
+    teams: picks.map(p => ({ n: p.name, c: p.code })),
+    score,
+    time: new Date().toLocaleString("zh-CN", { hour12: false })
+  });
+  board.sort((a, b) => b.score - a.score);
+  localStorage.setItem(KEY, JSON.stringify(board.slice(0, 50)));
+  renderBoard();
+}
+
+function renderBoard() {
+  const board = loadBoard();
+  const body = document.getElementById("boardBody");
+  if (!board.length) {
+    body.innerHTML = '<div class="empty">暂无记录，计算一次得分后将自动上榜</div>';
+    return;
+  }
+  body.innerHTML = `<table>
+    <tr><th>#</th><th>玩家</th><th>预测球队</th><th>得分</th><th>时间</th></tr>
+    ${board.map((r, i) => `<tr>
+      <td>${["🥇","🥈","🥉"][i] || (i + 1)}</td>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${r.teams.map(t => `<span class="mini">${t.c ? flagImg(t.c, 20) : ""}${escapeHtml(t.n)}</span>`).join(" + ")}</td>
+      <td style="font-weight:800;color:#f5b301">${r.score}</td>
+      <td style="font-size:12px;color:#999">${r.time}</td>
+    </tr>`).join("")}
+  </table>`;
+}
+
+function clearBoard() {
+  if (confirm("确定要清空排行榜吗？")) {
+    localStorage.removeItem(KEY);
+    renderBoard();
+  }
+}
+renderBoard();
+
+/* ================= 主办城市跑马灯 ================= */
+const CITIES = "🗽 NEW YORK/NEW JERSEY · 🌴 LOS ANGELES · 🌊 MIAMI · 🤠 DALLAS · 🍑 ATLANTA · 🚀 HOUSTON · 🌉 SAN FRANCISCO BAY AREA · ☕ SEATTLE · 🧀 KANSAS CITY · 🔔 PHILADELPHIA · 🦞 BOSTON · 🍁 TORONTO · 🏔️ VANCOUVER · 🌵 MEXICO CITY · 🎺 GUADALAJARA · ⛰️ MONTERREY · ";
+document.getElementById("citySpan").textContent = CITIES + CITIES;
+</script>
+</body>
+</html>
